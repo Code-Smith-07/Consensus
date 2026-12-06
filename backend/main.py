@@ -1,0 +1,178 @@
+import asyncio
+import json
+import os
+import secrets
+import uuid
+from contextlib import asynccontextmanager
+from dataclasses import asdict
+from pathlib import Path
+from time import monotonic
+
+import asyncpg
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.staticfiles import StaticFiles
+
+from . import agents
+from .game import Game, Settings
+
+cfg = Settings.load(os.getenv("CONFIG_PATH", "config.yml"))
+rooms = set()
+match_lock = asyncio.Lock()
+
+
+@asynccontextmanager
+async def lifespan(app):
+    async with asyncpg.create_pool(os.environ["DATABASE_URL"], min_size=1, max_size=5) as pool:
+        app.state.db = pool
+        await pool.execute(Path(__file__).with_name("schema.sql").read_text())
+        yield
+        for room in list(rooms):
+            if room.task:
+                room.task.cancel()
+
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+
+
+class Room:
+    def __init__(self):
+        self.id = uuid.uuid4()
+        self.game = Game(cfg)
+        self.clients = {}
+        self.tokens = {}
+        self.lock = asyncio.Lock()
+        self.task = None
+        self.jobs = []
+        self.changed = asyncio.Event()
+
+    async def log(self, kind, player=None, **payload):
+        await app.state.db.execute(
+            "INSERT INTO events(experiment_id,round_number,kind,player,payload) VALUES($1,$2,$3,$4,$5)",
+            self.id, self.game.round, kind, player, json.dumps(payload))
+
+    async def broadcast(self):
+        for p, ws in list(self.clients.items()):
+            try:
+                await asyncio.wait_for(ws.send_json({
+                    **self.game.view(p, monotonic()), "token": self.tokens[p]
+                }), timeout=1)
+            except (OSError, RuntimeError, WebSocketDisconnect, TimeoutError):
+                self.clients.pop(p, None)
+
+    async def phase_changed(self):
+        g = self.game
+        self.jobs = agents.schedule(g, monotonic()) if g.deadline else []
+        self.changed.set()
+        await self.log(g.phase, history=g.history, winner=g.winner, reason=g.reason)
+        await self.broadcast()
+
+    async def act(self, p, action):
+        g = self.game
+        if g.act(p, action, monotonic()):
+            if action["type"] == "chat":
+                await self.log("chat", p, text=g.messages[-1]["text"])
+            else:
+                await self.log("vote", p, choice=g.ballots[p])
+                if len(g.ballots) == 3:
+                    g.advance(monotonic())
+                    await self.phase_changed()
+                    return
+            await self.broadcast()
+
+    async def run(self):
+        g = self.game
+        try:
+            while g.deadline:
+                wake = min(g.deadline, self.jobs[0][0]) if self.jobs else g.deadline
+                self.changed.clear()
+                try:
+                    await asyncio.wait_for(self.changed.wait(), max(0, wake - monotonic()))
+                    continue
+                except TimeoutError:
+                    pass
+                async with self.lock:
+                    now = monotonic()
+                    if not g.deadline:
+                        break
+                    if now >= g.deadline:
+                        g.advance(now)
+                        await self.phase_changed()
+                    elif self.jobs and self.jobs[0][0] <= now:
+                        _, player, turn = self.jobs.pop(0)
+                        if g.phase == "discussion":
+                            action = dict(type="chat", text=agents.reply(g, player, turn))
+                        else:
+                            action = dict(type="vote", choice=agents.vote(g, player))
+                        await self.act(player, {**action, "round": g.round})
+            await asyncio.sleep(300)  # brief reconnect window on the results page
+        finally:
+            rooms.discard(self)
+
+
+async def join(ws, token):
+    async with match_lock:
+        room = next((r for r in rooms if token and token in r.tokens.values()), None)
+        if token and room is None:
+            await ws.send_json({"expired": True})
+            return None, None
+        if room is None:
+            room = next((r for r in rooms if r.game.phase == "waiting"), None) or Room()
+        async with room.lock:
+            if token:
+                player = next(p for p, t in room.tokens.items() if t == token)
+                if player in room.clients:
+                    await room.clients[player].close(code=4001)
+            else:
+                player = next(p for p, role in room.game.roles.items()
+                              if role == "human" and p not in room.tokens)
+                room.tokens[player] = secrets.token_urlsafe(24)
+            room.clients[player] = ws
+            rooms.add(room)
+            if room.game.phase == "waiting" and len(room.clients) == cfg.participants.count("human"):
+                await app.state.db.execute(
+                    "INSERT INTO experiments(id,settings,roles) VALUES($1,$2,$3)",
+                    room.id, json.dumps(asdict(cfg)), json.dumps(room.game.roles))
+                room.game.discuss(monotonic())
+                await room.phase_changed()
+                room.task = asyncio.create_task(room.run())
+            else:
+                await room.broadcast()
+            return room, player
+
+
+@app.get("/api/settings")
+def settings():
+    return {"rounds": cfg.rounds, "discussion": cfg.discussion_seconds, "voting": cfg.voting_seconds}
+
+
+@app.websocket("/ws")
+async def session(ws: WebSocket):
+    await ws.accept()
+    room = None
+    try:
+        hello = await asyncio.wait_for(ws.receive_json(), timeout=10)
+        if not isinstance(hello, dict):
+            return
+        room, p = await join(ws, hello.get("token"))
+        if room:
+            while True:
+                action = await ws.receive_json()
+                async with room.lock:
+                    if room.clients.get(p) is ws and isinstance(action, dict):
+                        await room.act(p, action)
+    except (WebSocketDisconnect, ValueError, TimeoutError):
+        pass
+    finally:
+        if room:
+            async with room.lock:
+                if room.clients.get(p) is ws:
+                    del room.clients[p]
+                    if room.game.phase == "waiting":
+                        del room.tokens[p]
+                        if not room.clients:
+                            rooms.discard(room)
+        if ws.client_state.name == "CONNECTED" and ws.application_state.name == "CONNECTED":
+            await ws.close()
+
+
+app.mount("/", StaticFiles(directory="frontend/dist", html=True, check_dir=False))

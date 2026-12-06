@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./config.yml:/app/config.yml:ro
+    environment:
+      DATABASE_URL: postgresql://consensus:localdemo@db:5432/consensus
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: consensus
+      POSTGRES_PASSWORD: localdemo
+      POSTGRES_DB: consensus
+    volumes:
+      - records:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U consensus -d consensus"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  records:
