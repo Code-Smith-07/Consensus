@@ -1,0 +1,30 @@
+name: Docker experiment
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and start the application and database
+        run: docker compose up --build -d --wait --wait-timeout 90
+      - name: Check the published frontend and default settings
+        run: |
+          curl -fsS http://127.0.0.1:8000/ | grep 'Consensus'
+          curl -fsS http://127.0.0.1:8000/icon-192.png -o /dev/null
+          curl -fsS http://127.0.0.1:8000/api/settings | jq -e '.rounds == 2 and .discussion > 0 and .voting > 0'
+      - name: Test election rules and the three WebSocket configurations
+        run: |
+          docker compose run --rm --no-deps -v "$PWD/tests:/app/tests:ro" app python -m unittest discover -s tests -v
+          docker compose exec -T app python - < tests/smoke.py
+      - name: Show service logs on failure
+        if: failure()
+        run: docker compose logs
+      - name: Stop the temporary services
+        if: always()
+        run: docker compose down

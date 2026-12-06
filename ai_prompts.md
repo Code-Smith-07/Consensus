@@ -2,10 +2,10 @@
 
 ## Tools
 
-- OpenAI Codex desktop, GPT-6 coding assistant. The chat identifies the model family as GPT-6. A more specific serving build is unavailable in the conversation.
+- OpenAI Codex desktop with `gpt-6.2-astra` for planning, implementation, debugging and release. The session metadata confirms the same model for all four turns.
 - Built-in OpenAI image_gen tool for the icon and table illustration. The tool did not report a model version. The [two image prompts](artwork/prompts.md) are recorded verbatim.
-- Local command-line builds and testing used Git, npm, Vite, Python, PostgreSQL, Docker Compose configuration validation and Playwright Core with headless Chrome.
-- The default running experiment uses rule-based agents. The optional local Ollama prompt is in [agents.py](backend/agents.py). The adapter was tested with simulated responses. No local language model was run during development.
+- Local command-line builds and testing used Git, npm, Vite, Python, PostgreSQL, Docker Compose, GitHub Actions and Playwright Core with headless Chrome.
+- The default running experiment uses rule-based agents. The optional local Ollama prompt is in [agents.py](backend/agents.py). The adapter was tested with simulated responses and with a local Ollama model, `hf-lexi-llama-3-8b-uncensored_q4_k_m:latest`. The synthetic player message was “How could we decide fairly if the group disagrees?” The test checked that the answer came from the model. This model is optional and is not bundled with the application.
 
 ## User prompts in order
 
@@ -32,6 +32,10 @@ The first message included private hiring correspondence and the supplied assess
 4. Permission to run automated localhost layout and multiplayer checks
 
    > Yes, automated local tests only
+
+5. Final checks and publication
+
+   > finish docker and everything remaining bro and push to github already
 
 ## Development notes
 

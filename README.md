@@ -34,6 +34,8 @@ The default is two rounds with 60 seconds to discuss and up to 30 seconds to vot
 
 ## Code and checks
 
+[Docker experiment checks](https://github.com/Code-Smith-07/Consensus/actions/workflows/docker.yml) build the image, start both services, check the published frontend and run the rules and multiplayer tests inside Docker. The short test rounds use temporary configuration files.
+
 - [game.py](backend/game.py) contains the state transitions, ballot validation and election rules. [main.py](backend/main.py) manages sockets, scheduling and persistence. [agents.py](backend/agents.py) defines the agent policy.
 - [main.jsx](frontend/main.jsx) renders the screens. [useRoom.js](frontend/useRoom.js) owns the socket and reconnects. [schema.sql](backend/schema.sql) defines the research records.
 - With Python 3.11 and dependencies from `backend/requirements.txt`, run `python -m unittest discover -s tests -v`. To test the real server, set `DATABASE_URL` to an empty disposable PostgreSQL database and run `python tests/smoke.py`. It runs the three conditions on port 18769 and writes test records.
