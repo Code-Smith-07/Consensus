@@ -1,0 +1,4 @@
+participants: [human, ai, ai]
+rounds: 2
+discussion_seconds: 60
+voting_seconds: 30
