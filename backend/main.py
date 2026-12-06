@@ -12,7 +12,7 @@ import asyncpg
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 
-from . import agents
+from . import agents, model
 from .game import Game, Settings
 
 cfg = Settings.load(os.getenv("CONFIG_PATH", "config.yml"))
@@ -25,6 +25,7 @@ async def lifespan(app):
     async with asyncpg.create_pool(os.environ["DATABASE_URL"], min_size=1, max_size=5) as pool:
         app.state.db = pool
         await pool.execute(Path(__file__).with_name("schema.sql").read_text())
+        app.state.settings = await model.prepare(cfg)
         yield
         for room in list(rooms):
             if room.task:
@@ -37,7 +38,7 @@ app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None
 class Room:
     def __init__(self):
         self.id = uuid.uuid4()
-        self.game = Game(cfg)
+        self.game = Game(app.state.settings)
         self.clients = {}
         self.tokens = {}
         self.lock = asyncio.Lock()
@@ -143,7 +144,7 @@ async def join(ws, token):
             if room.game.phase == "waiting" and len(room.clients) == cfg.participants.count("human"):
                 await app.state.db.execute(
                     "INSERT INTO experiments(id,settings,roles) VALUES($1,$2,$3)",
-                    room.id, json.dumps(asdict(cfg)), json.dumps(room.game.roles))
+                    room.id, json.dumps(asdict(room.game.cfg)), json.dumps(room.game.roles))
                 room.game.discuss(monotonic())
                 await room.phase_changed()
                 room.task = asyncio.create_task(room.run())

@@ -6,13 +6,13 @@ permissions:
 jobs:
   experiment:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - name: Build and start the application and database
-        run: docker compose up --build -d --wait --wait-timeout 90
+        run: CONSENSUS_NO_OPEN=1 ./start.sh
       - name: Check the published frontend and default settings
         run: |
           curl -fsS http://127.0.0.1:8000/ | grep 'Consensus'

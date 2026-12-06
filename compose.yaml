@@ -7,15 +7,24 @@ services:
       - ./config.yml:/app/config.yml:ro
     environment:
       DATABASE_URL: postgresql://consensus:localdemo@db:5432/consensus
-      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_URL: http://ollama:11434
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/settings', timeout=2)"]
       interval: 3s
       timeout: 4s
+      start_period: 11m
       retries: 20
     depends_on:
       db:
         condition: service_healthy
+      ollama:
+        condition: service_started
+  ollama:
+    build:
+      context: .
+      target: ollama
+    volumes:
+      - models:/root/.ollama
   db:
     image: postgres:17-alpine
     environment:
@@ -31,3 +40,4 @@ services:
       retries: 30
 volumes:
   records:
+  models:

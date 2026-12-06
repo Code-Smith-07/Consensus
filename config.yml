@@ -2,5 +2,5 @@ participants: [human, ai, ai]
 rounds: 2
 discussion_seconds: 60
 voting_seconds: 30
-# Optional name of a locally installed Ollama model. Leave null for offline rules.
-ollama_model: null
+# 808 MB by default. Use llama3.2:3b for 2 GB, or null for scripted replies.
+ollama_model: llama3.2:1b-instruct-q4_K_M
