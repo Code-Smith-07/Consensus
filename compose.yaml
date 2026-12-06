@@ -7,6 +7,7 @@ services:
       - ./config.yml:/app/config.yml:ro
     environment:
       DATABASE_URL: postgresql://consensus:localdemo@db:5432/consensus
+      OLLAMA_URL: http://host.docker.internal:11434
     depends_on:
       db:
         condition: service_healthy

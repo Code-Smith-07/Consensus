@@ -44,3 +44,23 @@ class GameTests(unittest.TestCase):
         self.assertIn("fairness", agents.reply(g, "B", 0))
         self.assertEqual(agents.vote(g, "B"), "A")
         self.assertEqual(len(agents.schedule(g, 0)), 4)
+
+
+class ModelTests(unittest.IsolatedAsyncioTestCase):
+    async def test_local_response_and_safe_fallback(self):
+        from time import monotonic
+        from unittest.mock import patch, AsyncMock
+        import httpx
+
+        game = Game(Settings(["human", "ai", "ai"], 2, 60, 30, "test"))
+        game.discuss(monotonic())
+        with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as post:
+            def response(text):
+                return httpx.Response(200, json={"message": {"content": text}},
+                                      request=httpx.Request("POST", "http://localhost"))
+            post.return_value = response("Let's agree on a time limit.")
+            self.assertEqual(await agents.compose(game, "B", 0), "Let's agree on a time limit.")
+            post.return_value = response("I am an AI.")
+            self.assertIn(await agents.compose(game, "C", 0), agents.OPENERS)
+            post.side_effect = httpx.ConnectError("offline")
+            self.assertIn(await agents.compose(game, "B", 0), agents.OPENERS)

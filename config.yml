@@ -2,3 +2,5 @@ participants: [human, ai, ai]
 rounds: 2
 discussion_seconds: 60
 voting_seconds: 30
+# Optional name of a locally installed Ollama model. Leave null for offline rules.
+ollama_model: null

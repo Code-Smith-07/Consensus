@@ -15,6 +15,7 @@ class Settings:
     rounds: int
     discussion_seconds: int
     voting_seconds: int
+    ollama_model: str | None = None
 
     @classmethod
     def load(cls, path):

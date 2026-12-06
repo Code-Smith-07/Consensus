@@ -44,14 +44,17 @@ class Room:
         self.task = None
         self.jobs = []
         self.changed = asyncio.Event()
+        self.replies = set()
 
     async def log(self, kind, player=None, **payload):
         await app.state.db.execute(
             "INSERT INTO events(experiment_id,round_number,kind,player,payload) VALUES($1,$2,$3,$4,$5)",
             self.id, self.game.round, kind, player, json.dumps(payload))
 
-    async def broadcast(self):
+    async def broadcast(self, only=None):
         for p, ws in list(self.clients.items()):
+            if only and only != p:
+                continue
             try:
                 await asyncio.wait_for(ws.send_json({
                     **self.game.view(p, monotonic()), "token": self.tokens[p]
@@ -77,7 +80,13 @@ class Room:
                     g.advance(monotonic())
                     await self.phase_changed()
                     return
-            await self.broadcast()
+            await self.broadcast(only=p if action["type"] == "vote" else None)
+
+    async def agent_message(self, player, turn, round_number):
+        # Model latency must never block the room lock or delay the countdown.
+        text = await agents.compose(self.game, player, turn)
+        async with self.lock:
+            await self.act(player, dict(type="chat", text=text, round=round_number))
 
     async def run(self):
         g = self.game
@@ -100,12 +109,15 @@ class Room:
                     elif self.jobs and self.jobs[0][0] <= now:
                         _, player, turn = self.jobs.pop(0)
                         if g.phase == "discussion":
-                            action = dict(type="chat", text=agents.reply(g, player, turn))
+                            job = asyncio.create_task(self.agent_message(player, turn, g.round))
+                            self.replies.add(job)
+                            job.add_done_callback(self.replies.discard)
                         else:
-                            action = dict(type="vote", choice=agents.vote(g, player))
-                        await self.act(player, {**action, "round": g.round})
+                            await self.act(player, dict(type="vote", choice=agents.vote(g, player), round=g.round))
             await asyncio.sleep(300)  # brief reconnect window on the results page
         finally:
+            for job in self.replies:
+                job.cancel()
             rooms.discard(self)
 
 
