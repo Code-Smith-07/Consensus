@@ -41,8 +41,9 @@ class GameTests(unittest.TestCase):
     def test_agents(self):
         g = self.game
         g.act("A", dict(type="chat", round=1, text="Fairness matters"), 1)
-        self.assertIn("fairness", agents.reply(g, "B", 0))
-        self.assertEqual(agents.vote(g, "B"), "A")
+        self.assertEqual(agents.offline_vote([("A", "Fairness matters")]), "A")
+        assigned = agents.assign(g.roles)
+        self.assertEqual({a.profile for a in assigned.values()}, {"listener", "planner"})
         self.assertEqual(len(agents.schedule(g, 0)), 4)
 
 
@@ -54,13 +55,15 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
 
         game = Game(Settings(["human", "ai", "ai"], 2, 60, 30, "test"))
         game.discuss(monotonic())
+        agent = agents.Agent("B", "listener")
+        args = (game.cfg.ollama_model, game.deadline, (), 1, None)
         with patch("httpx.AsyncClient.post", new_callable=AsyncMock) as post:
             def response(text):
                 return httpx.Response(200, json={"message": {"content": text}},
                                       request=httpx.Request("POST", "http://localhost"))
             post.return_value = response("Let's agree on a time limit.")
-            self.assertEqual(await agents.compose(game, "B", 0), "Let's agree on a time limit.")
+            self.assertEqual(await agent.chat(*args), ("Let's agree on a time limit.", "model"))
             post.return_value = response("I am an AI.")
-            self.assertIn(await agents.compose(game, "C", 0), agents.OPENERS)
+            self.assertIn((await agent.chat(*args))[0], agents.OFFLINE["listener"])
             post.side_effect = httpx.ConnectError("offline")
-            self.assertIn(await agents.compose(game, "B", 0), agents.OPENERS)
+            self.assertIn((await agent.chat(*args))[0], agents.OFFLINE["listener"])

@@ -39,6 +39,7 @@ class Room:
     def __init__(self):
         self.id = uuid.uuid4()
         self.game = Game(app.state.settings)
+        self.agents = agents.assign(self.game.roles)
         self.clients = {}
         self.tokens = {}
         self.lock = asyncio.Lock()
@@ -65,29 +66,49 @@ class Room:
 
     async def phase_changed(self):
         g = self.game
+        if g.phase == "voting":
+            for agent in self.agents.values():
+                agent.remember(self.transcript())
+        if g.phase == "results":
+            self.agents.clear()
         self.jobs = agents.schedule(g, monotonic()) if g.deadline else []
         self.changed.set()
         await self.log(g.phase, history=g.history, winner=g.winner, reason=g.reason)
         await self.broadcast()
 
-    async def act(self, p, action):
+    async def act(self, p, action, source="human"):
         g = self.game
         if g.act(p, action, monotonic()):
             if action["type"] == "chat":
-                await self.log("chat", p, text=g.messages[-1]["text"])
+                await self.log("chat", p, source=source, text=g.messages[-1]["text"])
             else:
-                await self.log("vote", p, choice=g.ballots[p])
+                await self.log("vote", p, source=source, choice=g.ballots[p])
                 if len(g.ballots) == 3:
                     g.advance(monotonic())
                     await self.phase_changed()
                     return
             await self.broadcast(only=p if action["type"] == "vote" else None)
 
-    async def agent_message(self, player, turn, round_number):
-        # Model latency must never block the room lock or delay the countdown.
-        text = await agents.compose(self.game, player, turn)
+    def transcript(self):
+        return tuple((m["player"], m["text"]) for m in self.game.messages)
+
+    async def agent_action(self, player, phase, round_number):
+        # Take a public snapshot before awaiting inference. Never hold the room lock
+        # during inference. The rules reject late actions and stale round numbers.
+        g = self.game
+        if g.phase != phase or g.round != round_number:
+            return
+        agent = self.agents[player]
+        args = (g.cfg.ollama_model, g.deadline, self.transcript())
+        if phase == "discussion":
+            totals = g.history[-1] if g.history else None
+            text, source = await agent.chat(*args, round_number, totals)
+            action = dict(type="chat", text=text, round=round_number)
+        else:
+            choice, source = await agent.vote(*args)
+            action = dict(type="vote", choice=choice, round=round_number)
         async with self.lock:
-            await self.act(player, dict(type="chat", text=text, round=round_number))
+            await self.act(player, action, source)
 
     async def run(self):
         g = self.game
@@ -108,13 +129,10 @@ class Room:
                         g.advance(now)
                         await self.phase_changed()
                     elif self.jobs and self.jobs[0][0] <= now:
-                        _, player, turn = self.jobs.pop(0)
-                        if g.phase == "discussion":
-                            job = asyncio.create_task(self.agent_message(player, turn, g.round))
-                            self.replies.add(job)
-                            job.add_done_callback(self.replies.discard)
-                        else:
-                            await self.act(player, dict(type="vote", choice=agents.vote(g, player), round=g.round))
+                        _, player = self.jobs.pop(0)
+                        job = asyncio.create_task(self.agent_action(player, g.phase, g.round))
+                        self.replies.add(job)
+                        job.add_done_callback(self.replies.discard)
             await asyncio.sleep(300)  # brief reconnect window on the results page
         finally:
             for job in self.replies:
@@ -144,7 +162,9 @@ async def join(ws, token):
             if room.game.phase == "waiting" and len(room.clients) == cfg.participants.count("human"):
                 await app.state.db.execute(
                     "INSERT INTO experiments(id,settings,roles) VALUES($1,$2,$3)",
-                    room.id, json.dumps(asdict(room.game.cfg)), json.dumps(room.game.roles))
+                    room.id, json.dumps({**asdict(room.game.cfg),
+                                         "profiles": {p: a.profile for p, a in room.agents.items()}}),
+                    json.dumps(room.game.roles))
                 room.game.discuss(monotonic())
                 await room.phase_changed()
                 room.task = asyncio.create_task(room.run())
