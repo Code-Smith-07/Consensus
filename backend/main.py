@@ -47,6 +47,8 @@ class Room:
         self.jobs = []
         self.changed = asyncio.Event()
         self.replies = set()
+        self.recommendations = {}
+        self.contributions = {}
 
     async def log(self, kind, player=None, **payload):
         await app.state.db.execute(
@@ -66,6 +68,9 @@ class Room:
 
     async def phase_changed(self):
         g = self.game
+        if g.phase == "discussion":
+            self.recommendations.clear()
+            self.contributions.clear()
         if g.phase == "voting":
             for agent in self.agents.values():
                 agent.remember(self.transcript())
@@ -76,13 +81,23 @@ class Room:
         await self.log(g.phase, history=g.history, winner=g.winner, reason=g.reason)
         await self.broadcast()
 
-    async def act(self, p, action, source="human"):
+    async def act(self, p, action, source="human", *, reply=None, decision=None):
         g = self.game
         if g.act(p, action, monotonic()):
             if action["type"] == "chat":
-                await self.log("chat", p, source=source, text=g.messages[-1]["text"])
+                text = g.messages[-1]["text"]
+                details = {}
+                if reply:
+                    self.contributions[p, text] = reply.contribution
+                    if reply.addressee:
+                        details = dict(reply_to=reply.addressee, evidence=reply.evidence)
+                if decision:
+                    self.recommendations[p] = decision
+                    details = dict(recommends=decision.choice, reason=decision.reason, evidence=decision.evidence)
+                await self.log("chat", p, source=source, text=text, **details)
             else:
-                await self.log("vote", p, source=source, choice=g.ballots[p])
+                details = dict(reason=decision.reason, evidence=decision.evidence) if decision and decision.evidence else {}
+                await self.log("vote", p, source=source, choice=g.ballots[p], **details)
                 if len(g.ballots) == 3:
                     g.advance(monotonic())
                     await self.phase_changed()
@@ -90,9 +105,12 @@ class Room:
             await self.broadcast(only=p if action["type"] == "vote" else None)
 
     def transcript(self):
-        return tuple((m["player"], m["text"]) for m in self.game.messages)
+        recommendations = {(p, d.recommendation(p)) for p, d in self.recommendations.items()}
+        public = ((m["player"], m["text"]) for m in self.game.messages)
+        return tuple((p, self.contributions.get((p, text), text)) for p, text in public
+                     if (p, text) not in recommendations)
 
-    async def agent_action(self, player, phase, round_number):
+    async def agent_action(self, player, phase, round_number, kind):
         # Take a public snapshot before awaiting inference. Never hold the room lock
         # during inference. The rules reject late actions and stale round numbers.
         g = self.game
@@ -100,15 +118,23 @@ class Room:
             return
         agent = self.agents[player]
         args = (g.cfg.ollama_model, g.deadline, self.transcript())
-        if phase == "discussion":
+        reply = decision = None
+        if kind == "reply":
             totals = g.history[-1] if g.history else None
-            text, source = await agent.chat(*args, round_number, totals)
-            action = dict(type="chat", text=text, round=round_number)
+            reply = await agent.chat(*args, round_number, totals)
+            action = dict(type="chat", text=reply.text, round=round_number)
+            source = reply.source
         else:
-            choice, source = await agent.vote(*args)
-            action = dict(type="vote", choice=choice, round=round_number)
+            decision = self.recommendations.get(player) or await agent.vote(*args)
+            source = decision.source
+            if kind == "recommend":
+                if not decision.evidence:
+                    return
+                action = dict(type="chat", text=decision.recommendation(player), round=round_number)
+            else:
+                action = dict(type="vote", choice=decision.choice, round=round_number)
         async with self.lock:
-            await self.act(player, action, source)
+            await self.act(player, action, source, reply=reply, decision=decision)
 
     async def run(self):
         g = self.game
@@ -129,8 +155,8 @@ class Room:
                         g.advance(now)
                         await self.phase_changed()
                     elif self.jobs and self.jobs[0][0] <= now:
-                        _, player = self.jobs.pop(0)
-                        job = asyncio.create_task(self.agent_action(player, g.phase, g.round))
+                        _, player, kind = self.jobs.pop(0)
+                        job = asyncio.create_task(self.agent_action(player, g.phase, g.round, kind))
                         self.replies.add(job)
                         job.add_done_callback(self.replies.discard)
             await asyncio.sleep(300)  # brief reconnect window on the results page

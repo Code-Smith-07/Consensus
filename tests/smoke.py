@@ -57,6 +57,9 @@ async def exercise(humans):
     resumed = await until(clients[0], lambda f: f["phase"] == "discussion")
     assert resumed["you"] == frames[0]["you"] and resumed["messages"]
     for n in (1, 2):
+        if n == 2:
+            await until(clients[0], lambda f: f["phase"] == "discussion" and f["round"] == n)
+            await clients[0].send(json.dumps(dict(type="chat", round=n, text="Let's compare which plan we can try.")))
         for i, ws in enumerate(clients):
             frame = await until(ws, lambda f: f["phase"] == "voting" and f["round"] == n)
             assert frame["vote"] is None
@@ -90,6 +93,14 @@ async def main():
                 count = await db.fetchval("""SELECT count(*) FROM events WHERE kind='vote'
                     AND experiment_id=(SELECT id FROM experiments ORDER BY started_at DESC LIMIT 1)""")
                 assert count == (5 if humans == 3 else 6)
+                matched = await db.fetchval("""SELECT count(*) FROM events r JOIN events v
+                    USING (experiment_id, round_number, player)
+                    WHERE r.experiment_id=(SELECT id FROM experiments ORDER BY started_at DESC LIMIT 1)
+                    AND r.kind='chat' AND v.kind='vote' AND r.id < v.id
+                    AND r.payload->>'recommends' = v.payload->>'choice'
+                    AND r.payload->>'reason' = v.payload->>'reason'
+                    AND r.payload->>'evidence' = v.payload->>'evidence'""")
+                assert matched == 2 * (3 - humans)
             finally:
                 proc.terminate()
                 proc.wait(timeout=8)

@@ -41,7 +41,7 @@ class GameTests(unittest.TestCase):
     def test_agents(self):
         g = self.game
         g.act("A", dict(type="chat", round=1, text="Fairness matters"), 1)
-        self.assertEqual(agents.offline_vote([("A", "Fairness matters")]), "A")
+        self.assertEqual(agents.offline_vote([("A", "Fairness matters")]).choice, "A")
         assigned = agents.assign(g.roles)
         self.assertEqual({a.profile for a in assigned.values()}, {"listener", "planner"})
         self.assertEqual(len(agents.schedule(g, 0)), 4)
@@ -62,8 +62,8 @@ class ModelTests(unittest.IsolatedAsyncioTestCase):
                 return httpx.Response(200, json={"message": {"content": text}},
                                       request=httpx.Request("POST", "http://localhost"))
             post.return_value = response("Let's agree on a time limit.")
-            self.assertEqual(await agent.chat(*args), ("Let's agree on a time limit.", "model"))
+            self.assertEqual(await agent.chat(*args), agents.Reply("Let's agree on a time limit.", "model"))
             post.return_value = response("I am an AI.")
-            self.assertIn((await agent.chat(*args))[0], agents.OFFLINE["listener"])
+            self.assertIn((await agent.chat(*args)).text, agents.OFFLINE["listener"])
             post.side_effect = httpx.ConnectError("offline")
-            self.assertIn((await agent.chat(*args))[0], agents.OFFLINE["listener"])
+            self.assertIn((await agent.chat(*args)).text, agents.OFFLINE["listener"])

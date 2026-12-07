@@ -91,9 +91,9 @@ flowchart LR
 
 **One server clock.** The Docker build compiles React using Vite. FastAPI serves those files, `GET /api/settings` and `/ws` on port 8000. Each browser stores its seat token in session storage. The server owns the clock, checks actions against the current round and phase, and sends each seat its own view. Inference runs outside the room lock so it does not hold up human actions.
 
-**Agent context.** The [Listener](backend/personas/listener.md) and [Planner](backend/personas/planner.md) profiles have separate [round memories](backend/personas/memory.md). A chat request includes just that seat's profile, memory and the public discussion. Memory is cleared when the room reaches results.
+**Agent context.** The [Listener](backend/personas/listener.md) and [Planner](backend/personas/planner.md) have separate [round memories](backend/personas/memory.md). A reply targets the latest contribution from another seat. The app supplies that player's name and an excerpt of their point. If the model goes off topic or runs out of time, a rule-based follow-up still addresses that point. Memory is cleared when the room reaches results.
 
-**Agent ballots.** Each bot gets a fresh request with a common [rubric](backend/personas/ballot.md), independently shuffled candidate labels and up to three excerpts per candidate. Private memory, identity, other ballots and past tallies are excluded. Both bots share the same model weights, so shared biases can still influence their votes. Slow or invalid output uses a rule-based fallback.
+**Agent recommendations and ballots.** Before the discussion ends, each bot uses the same [rubric](backend/personas/ballot.md) to choose a player and a reason. It gets independently shuffled labels and up to three excerpts per candidate. Private memory, identity, prior recommendations, other ballots and past tallies are excluded. The bot names its recommendation in chat and quotes the contribution that supports it. If that chat turn is accepted before the deadline, the bot submits the same choice privately when voting opens. Players can infer a bot's preference from its recommendation. Both bots share the same model weights, and slow or invalid output uses a rule-based fallback.
 
 ## Data model
 
@@ -126,7 +126,7 @@ erDiagram
 | `experiments.settings` | Effective configuration for that run, including agent profiles and the model in use |
 | `experiments.roles` | Mapping of A, B and C to human or AI |
 | `events.player` | Seat label on chat and vote events. Empty on phase events |
-| `events.payload` for `chat` and `vote` | Message text or ballot choice, plus `source` (`human`, `model` or `rules`) |
+| `events.payload` for `chat` and `vote` | Message text or ballot choice, plus `source` (`human`, `model` or `rules`). Bot replies record their addressee and excerpt. Recommendations and corresponding ballots record the choice, reason and evidence. |
 | `events.payload` for phase changes | Round totals so far, winner and deciding rule when available |
 
 The live room, reconnect tokens and agent memories are kept in process memory. PostgreSQL retains the research records after a restart. A restart ends active rooms.
