@@ -45,11 +45,11 @@ Edit [config.yml](config.yml), then run `docker compose up -d --force-recreate a
 | Setting | Default | What it controls |
 | --- | --- | --- |
 | `rounds` | `2` | Number of discussion and vote cycles |
-| `discussion_seconds` | `60` | Time to discuss in each round |
+| `discussion_seconds` | `120` | Time to discuss in each round. Use `60` for the pace suggested in the assessment. |
 | `voting_seconds` | `30` | Maximum time to vote in each round |
 | `ollama_model` | `llama3.2:1b-instruct-q4_K_M` | Set to `null` for scripted agents, or `llama3.2:3b` for the [2 GB model](https://ollama.com/library/llama3.2:3b) |
 
-For a quick rehearsal, set both durations to 15 seconds and recreate the app. Short rounds give the model less time to respond. Restore the defaults for the full demo. Three-human rooms skip model preparation.
+The default gives participants two minutes per discussion so they have more time to type. For a quick rehearsal, set both durations to 15 seconds and recreate the app. Short rounds give the model less time to respond. Three-human rooms skip model preparation.
 
 ## Experiment flow
 

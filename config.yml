@@ -1,6 +1,7 @@
 participants: [human, ai, ai]
 rounds: 2
-discussion_seconds: 60
+# Allow two minutes for typing. Use 60 for the assessment's suggested pace.
+discussion_seconds: 120
 voting_seconds: 30
 # 808 MB by default. Use llama3.2:3b for 2 GB, or null for scripted replies.
 ollama_model: llama3.2:1b-instruct-q4_K_M
