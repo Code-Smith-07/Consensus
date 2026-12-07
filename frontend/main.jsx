@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { ArrowRight, ArrowsClockwise, ChatsCircle, CheckSquare,
   PaperPlaneRight, Question, SealCheck, ShieldCheck, Timer, UsersThree, X } from '@phosphor-icons/react'
 import '@fontsource-variable/inter/wght.css'
+import ConferenceTable from './ConferenceTable'
 import { useRoom } from './useRoom'
 import './styles.css'
 
@@ -104,17 +105,21 @@ function Discussion({room, send}) {
     }
   }
   return <div className="discussion">
-    <aside>
-      <h2>Your group</h2>
-      {players.map(p => <div className="person" key={p}><Avatar player={p}/>
-        <span>Player {p}{room.you === p && <b className="you">You</b>}</span>
-      </div>)}
-      {previous && <div className="previous"><h3>Round {room.round-1} votes</h3>
-        <p>{players.map(p => p + ' · ' + previous[p]).join('     ')}</p>
-      </div>}
-    </aside>
-    <section className="chat">
+    <div className="discussion-intro">
       <p className="topic">Who should be the Decision Maker? Share your reasons.</p>
+      {previous && <div className="previous">
+        <h2>Round {room.round-1} votes</h2>
+        {players.map(p => <span className={'tone-' + p} key={p}>Player {p} <b>{previous[p]}</b></span>)}
+      </div>}
+    </div>
+    <ConferenceTable messages={room.messages} you={room.you}/>
+    <section className="chat" aria-labelledby="conversation-title">
+      <form onSubmit={submit}>
+        <input aria-label="Message" placeholder="Write a message…" value={draft} maxLength={500}
+          onChange={e => setDraft(e.target.value)} autoComplete="off"/>
+        <button aria-label="Send message" className="primary square" disabled={!draft.trim()}><PaperPlaneRight {...icon}/></button>
+      </form>
+      <h2 id="conversation-title">Conversation</h2>
       <div className="messages" ref={log} role="log" aria-label="Group chat" tabIndex={0}
         onScroll={({currentTarget: el}) => { follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48 }}>
         {!room.messages.length && <div className="empty"><ChatsCircle {...icon} size={42}/>Start the conversation</div>}
@@ -122,11 +127,6 @@ function Discussion({room, send}) {
           <Avatar player={player}/><div><strong>Player {player}{player === room.you && ' (you)'}</strong><p>{text}</p></div>
         </div>)}
       </div>
-      <form onSubmit={submit}>
-        <input aria-label="Message" placeholder="Write a message…" value={draft} maxLength={500}
-          onChange={e => setDraft(e.target.value)} autoComplete="off"/>
-        <button aria-label="Send message" className="primary square" disabled={!draft.trim()}><PaperPlaneRight {...icon}/></button>
-      </form>
     </section>
   </div>
 }

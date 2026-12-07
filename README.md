@@ -62,6 +62,7 @@ flowchart LR
 ```
 
 - **Blind seats.** The server shuffles A, B and C. Each human receives a reconnect token, their own ballot and the public discussion. The browser never receives the role map or other players' ballots. Timing and wording can still give clues.
+- **Conference table.** Each seat shows its latest public message above its game piece. On narrow screens, one wide bubble points to the latest speaker. The conversation log retains up to 100 messages from the current round. Piece movement respects the reduced-motion preference.
 - **Private ballots.** Each player can vote once per round for any of the three seats, including their own. Voting ends when all three ballots arrive or the clock expires. Missing ballots count as abstentions.
 - **Final result.** The most votes in the last round wins. For a tie, compare earlier tallies among the tied players from newest to oldest, then draw uniformly if they are still tied. Everyone sees the round totals and the deciding rule.
 
@@ -166,11 +167,17 @@ Consensus/
 ├── frontend/
 │   ├── index.html               Vite entry page and browser metadata
 │   ├── main.jsx                 Landing, lobby, discussion, vote and results
+│   ├── ConferenceTable.jsx      Discussion scene, live bubbles and game pieces
 │   ├── useRoom.js                WebSocket lifecycle and reconnect token
 │   ├── styles.css               Responsive layouts and visual styles
 │   ├── package.json             React, Vite and frontend scripts
 │   ├── package-lock.json        Locked frontend dependencies
 │   └── public/
+│       ├── conference/
+│       │   ├── player-a.png     Teal game piece
+│       │   ├── player-b.png     Amber game piece
+│       │   ├── player-c.png     Coral game piece
+│       │   └── table.png        Round table cutout
 │       ├── icon-32.png          Browser tab icon
 │       ├── icon-180.png         Apple touch icon
 │       ├── icon-192.png         Web app icon
