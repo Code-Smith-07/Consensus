@@ -21,3 +21,14 @@ Generated with the built-in OpenAI image generation tool. The tool did not repor
 ### Conference table
 
 > Create one transparent landscape PNG cutout for the Consensus web game's scene. A broad round conference table in warm ivory polished enamel, rendered as a clean premium 3D product object in the same style as modern glossy board-game pawns. Front-on raised camera around 28 degrees above the horizontal; the circular top projects as a wide horizontally centered ellipse, showing the glossy white top and rounded substantial rim. A single tapered pedestal below with a short cylindrical stem and wide round base is centered on the oval. Upper left softbox reflection, believable specular highlights, subtle warm monochrome shading, clear edges. Keep the table distinct from white void by preserving the true alpha around it. The entire table is centered and fully visible and occupies about 90% of the image width. No chairs, pawns, people, floor, props, shadows outside the silhouette, speech bubbles, gradients of mixed hues, text, or logos. The artifact will be composited with three separate pawn assets in an interactive conference layout.
+## Orange website palette
+
+These are ImageGen edits for the website. The hero edit is exported as `frontend/public/table.webp`. The standalone pawn edit is exported as `frontend/public/conference/player-a.png`.
+
+### Hero artwork
+
+> Edit this transparent 3D illustration for a warm orange website palette. Recolor only the left-hand teal pawn to saturated cobalt blue, and recolor the three teal inset speech-bubble dots to the same cobalt blue. Preserve all exact poses, number of figures, proportions, composition, canvas framing, glossy enamel reflections, ivory table, ivory speech bubble, amber center pawn and coral right pawn. Crystal-clear alpha surrounding the original shapes. No other changes, no text, no frame, no drop shadow outside the objects.
+
+### Player A
+
+> Edit this transparent 3D enamel game pawn by changing its glossy teal body to a vivid saturated cobalt blue. Preserve the existing head, body, silhouette, angle, proportions, bright specular reflections, clean transparent background, framing and small even margins. The opaque product should read instantly as blue with highlights confined to its blue color family. Do not add any other subject, border, letters, text, base, surface, or exterior shadow.

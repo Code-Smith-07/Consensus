@@ -3,8 +3,8 @@
   "short_name": "Consensus",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f6f9f8",
-  "theme_color": "#00796f",
+  "background_color": "#fff9f3",
+  "theme_color": "#bb4419",
   "icons": [
     {"src": "/icon-192.png", "type": "image/png", "sizes": "192x192"},
     {"src": "/icon-512.png", "type": "image/png", "sizes": "512x512"}

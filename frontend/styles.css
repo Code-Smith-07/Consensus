@@ -1,21 +1,21 @@
 :root {
   font-family: 'Inter Variable', Inter, system-ui, sans-serif;
-  color: #142f39;
-  background: #f5f9f8;
-  --teal: #00796f;
-  --muted: #516870;
-  --line: #dae7e5;
-  --shadow: 0 12px 34px #173e3710, 0 2px 5px #173e3707;
+  color: #32231e;
+  background: #fff9f3;
+  --accent: #bb4419;
+  --muted: #65534b;
+  --line: #efdecf;
+  --shadow: 0 12px 34px #5e361610, 0 2px 5px #5e361607;
   -webkit-font-smoothing: antialiased;
 }
 * { box-sizing: border-box; min-width: 0 }
 body, h1, h2, h3, p { margin: 0 }
-body { overflow-wrap: anywhere; background-image: radial-gradient(#284e4510 .85px, transparent .9px); background-size: 17px 17px }
+body { overflow-wrap: anywhere; background-image: radial-gradient(#8d4a2a12 .85px, transparent .9px); background-size: 17px 17px }
 #root { min-height: 100dvh; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) }
 p, li { line-height: 1.6; color: var(--muted) }
 h1, h2, h3 { text-wrap: balance; line-height: 1.13; letter-spacing: -.04em }
 button, input { font: inherit; color: inherit }
-button, .badge, .brand, .clock, .eyebrow, .privacy, .row, .fact, .message, form, .switcher {
+button, .badge, .brand, .clock, .eyebrow, .privacy, .row, .fact, form, .switcher {
   display: flex; align-items: center; gap: .6rem;
 }
 button { border: 0; padding: .7rem 1rem; font-weight: 650; border-radius: 99px; background: transparent; justify-content: center; cursor: pointer; transition: transform .14s, box-shadow .14s, background-color .14s }
@@ -28,32 +28,32 @@ svg { flex: none }
 .row { justify-content: space-between; flex-wrap: wrap }
 header { background: white; border-bottom: 1px solid var(--line); padding-block: 1.05rem }
 .brand { font-size: 1.44rem; font-weight: 770; letter-spacing: -.055em }
-.brand img { border-radius: 28%; box-shadow: 0 3px 6px #00685a22 }
-.guide, .secondary, .square { color: #076c64; background: #eff8f6; border: 1px solid #d5eae6; font-size: .92rem }
-.guide:hover, .secondary:hover { background: #dbf3ed }
+.brand img { border-radius: 28%; box-shadow: 0 3px 6px #42302224 }
+.guide, .secondary, .square { color: #97401b; background: #fff2e5; border: 1px solid #f3dbc9; font-size: .92rem }
+.guide:hover, .secondary:hover { background: #ffe5cb }
 main { margin-block: auto; padding-block: clamp(1.6rem, 5vh, 4rem) }
 footer { display: flex; justify-content: center; padding-bottom: .8rem }
 footer button { font-size: .8rem; color: var(--muted); font-weight: 550 }
 footer button:hover { text-decoration: underline }
 .hero {
   display: grid; grid-template-columns: 1.28fr 1fr; gap: 2%; align-items: center;
-  background: #00796f; color: white; border-radius: 2rem;
+  background: #bb4419; color: white; border-radius: 2rem;
   padding: clamp(2rem, 4.6vw, 3.9rem) clamp(1.65rem, 5vw, 4.2rem);
-  box-shadow: inset 0 1px 1px #ffffff60, inset 0 -6px 18px #004f481a, 0 14px 32px #00645825;
+  box-shadow: inset 0 1px 1px #ffffff60, inset 0 -6px 18px #85270e25, 0 14px 32px #a4360d30;
 }
 .intro { display: grid; justify-items: start; gap: clamp(1rem, 2vw, 1.5rem) }
 .badge { background: #ffffff17; box-shadow: inset 0 1px 3px #ffffff14; border: 1px solid #ffffff45; border-radius: 4rem; font-size: .835rem; font-weight: 580; padding: .48rem .86rem }
 .hero h1 { font-size: clamp(2.4rem, 5.25vw, 4rem); line-height: 1.04; font-weight: 760; letter-spacing: -.06em; text-wrap: initial }
-.hero p { color: #e2f7f3; max-width: 38ch; font-size: clamp(1rem, 1.55vw, 1.16rem); line-height: 1.54 }
-.scene { width: 94%; max-width: 370px; justify-self: center; filter: drop-shadow(0 18px 12px #003a3a55) }
-.primary { background: linear-gradient(#ffffff16, transparent 60%), var(--teal); color: white; font-weight: 700; padding: 1rem 1.6rem; gap: .9rem; box-shadow: inset 0 1px 2px #ffffff66, 0 3px 0 #005a51, 0 7px 14px #00645a25 }
-.white { background: white; color: #00675e; margin-top: .5rem; box-shadow: 0 3px 0 #bfddd8, 0 9px 16px #00423c50; padding-inline: 1.75rem }
+.hero p { color: #fff2e9; max-width: 38ch; font-size: clamp(1rem, 1.55vw, 1.16rem); line-height: 1.54 }
+.scene { width: 94%; max-width: 370px; justify-self: center; filter: drop-shadow(0 18px 12px #63200d55) }
+.primary { background: linear-gradient(#ffffff16, transparent 60%), var(--accent); color: white; font-weight: 700; padding: 1rem 1.6rem; gap: .9rem; box-shadow: inset 0 1px 2px #ffffff66, 0 3px 0 #8a2c0f, 0 7px 14px #ad371829 }
+.white { background: white; color: #9e3616; margin-top: .5rem; box-shadow: 0 3px 0 #f7d1b8, 0 9px 16px #70220e50; padding-inline: 1.75rem }
 .white:focus-visible { outline-color: white }
-.tone-A { --color: #007b70; --tint: #e4f6f2; --ink: #00645d }
+.tone-A { --color: #2559bf; --tint: #e8efff; --ink: #1a438e }
 .tone-B { --color: #ee9e16; --tint: #fff4dc; --ink: #845006 }
 .tone-C { --color: #eb6550; --tint: #fff0eb; --ink: #a73a2a }
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.15rem; margin-top: 1.5rem }
-.fact { background: var(--tint); border-radius: 1.35rem; padding: clamp(1.1rem, 2.2vw, 1.7rem); gap: 1rem; box-shadow: inset 0 1px 2px white, 0 4px 12px #193a3709; border: 1px solid color-mix(in srgb, var(--color) 13%, transparent) }
+.fact { background: var(--tint); border-radius: 1.35rem; padding: clamp(1.1rem, 2.2vw, 1.7rem); gap: 1rem; box-shadow: inset 0 1px 2px white, 0 4px 12px #4d302011; border: 1px solid color-mix(in srgb, var(--color) 13%, transparent) }
 .tile, .avatar {
   display: inline-grid; place-items: center; color: white; flex: none; width: 3.15rem; aspect-ratio: 1;
   border-radius: 30%; background: radial-gradient(ellipse 90% 60% at 28% 2%, #ffffff60, transparent), var(--color);
@@ -61,22 +61,22 @@ footer button:hover { text-decoration: underline }
 }
 .tile { transform: rotate(-6deg) }
 .fact h2 { font-size: clamp(1.04rem, 1.7vw, 1.24rem); color: var(--ink); font-weight: 730; letter-spacing: -.035em }
-.fact p { margin-top: .28rem; font-size: .9rem; line-height: 1.4; color: #40555c }
+.fact p { margin-top: .28rem; font-size: .9rem; line-height: 1.4; color: #5c4c43 }
 .privacy { margin-top: 1.65rem; justify-content: center; font-size: .85rem; line-height: 1.45 }
-.privacy svg, .guide svg, .ballot > svg { color: var(--teal) }
+.privacy svg, .guide svg, .ballot > svg { color: var(--accent) }
 .panel, dialog { background: white; border: 1px solid var(--line); border-radius: 1.75rem; box-shadow: var(--shadow) }
 .center { display: flex; flex-direction: column; align-items: center; gap: 1.15rem; text-align: center; padding: clamp(1.2rem, 4.4vw, 3.5rem) }
 .center p { max-width: 46ch }
 .center h1, .ballot h2 { font-size: clamp(1.65rem, 3.6vw, 2.4rem) }
 .waiting, .results { max-width: 680px; margin: auto }
 .waiting img { max-width: 80% }
-.eyebrow { font-size: .78rem; font-weight: 760; color: var(--teal); text-transform: uppercase; letter-spacing: .105em }
+.eyebrow { font-size: .78rem; font-weight: 760; color: var(--accent); text-transform: uppercase; letter-spacing: .105em }
 .phase { padding: 1.5rem 2rem; border-bottom: 1px solid var(--line) }
 .phase h1 { margin-top: .35rem; font-size: clamp(1.5rem, 3vw, 2rem) }
-.clock { border-radius: 1rem; padding: .8rem 1.1rem; font-size: 1.45rem; letter-spacing: -.04em; font-weight: 720; font-variant-numeric: tabular-nums; background: #e1f6f2; color: #00655c }
+.clock { border-radius: 1rem; padding: .8rem 1.1rem; font-size: 1.45rem; letter-spacing: -.04em; font-weight: 720; font-variant-numeric: tabular-nums; background: #fff0d3; color: #8a3c05 }
 .urgent { color: #a53220; background: #ffede6 }
 .discussion { display: grid; padding: clamp(.8rem, 2.4vw, 1.65rem); gap: clamp(.75rem, 2vw, 1.25rem) }
-.discussion-intro { display: grid; gap: .65rem }
+.discussion-intro { grid-column: 1 / -1; display: grid; gap: .65rem }
 .avatar { width: 2.4rem; font-weight: 740; font-size: 1.08rem; text-shadow: 0 1px 3px #0003 }
 .avatar.tone-B { color: #472900; text-shadow: none }
 .avatar.tone-C { background-color: #cc4936 }
@@ -87,8 +87,8 @@ footer button:hover { text-decoration: underline }
 .conference {
   display: grid; gap: .55rem; position: relative; isolation: isolate;
   padding: clamp(.65rem, 2.8vw, 1.7rem); border-radius: clamp(1.05rem, 2.8vw, 1.65rem);
-  background: #056d65; border: 1px solid #00665c;
-  box-shadow: inset 0 1px 1px #b0fbe573, inset 0 -12px 32px #003d3628, 0 9px 24px #00564a20;
+  background: #ffda42; border: 1px solid #ecc030;
+  box-shadow: inset 0 1px 1px #fff8c4ba, inset 0 -12px 32px #9a570022, 0 9px 24px #99510024;
 }
 .conference-seats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, 1fr); gap: clamp(.35rem, 2vw, 1.25rem) }
 .conference-seat { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0 }
@@ -96,7 +96,7 @@ footer button:hover { text-decoration: underline }
 .thought {
   position: relative; width: 100%; padding: .66rem clamp(.58rem, 1.75vw, 1.05rem);
   background: var(--tint); color: var(--ink); border-radius: clamp(.72rem, 2vw, 1.12rem);
-  box-shadow: inset 0 1px 1px white, 0 5px 12px #002f2a32; animation: thought-in .26s ease-out both;
+  box-shadow: inset 0 1px 1px white, 0 5px 12px #6e410036; animation: thought-in .26s ease-out both;
 }
 .thought::after {
   content: ''; position: absolute; top: calc(100% - 1px); left: var(--tail, 50%);
@@ -113,7 +113,7 @@ footer button:hover { text-decoration: underline }
 .seat-C .thought { --tail: 33% }
 .pawn {
   display: block; width: min(91%, clamp(2.9rem, 10.2vw, 6.7rem)); height: auto;
-  filter: drop-shadow(0 7px 5px #002d276b);
+  filter: drop-shadow(0 7px 5px #67370063);
 }
 .seat-B .pawn { width: min(84%, clamp(2.65rem, 8.8vw, 5.85rem)) }
 .pawn-spoke { animation: pawn-speak .46s cubic-bezier(.18,.72,.24,1) }
@@ -121,12 +121,12 @@ footer button:hover { text-decoration: underline }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2rem .36rem;
   max-width: 100%; padding: .24rem .52rem; border-radius: .62rem;
   background: var(--tint); color: var(--ink); font-size: clamp(.73rem, 1.2vw, .89rem); font-weight: 720; text-align: center;
-  box-shadow: 0 2px 6px #002d2744;
+  box-shadow: 0 2px 6px #6737004a;
 }
 .seat-name b { border-radius: .35rem; padding: .1em .33em; background: var(--ink); color: white; font-size: .79em }
 .conference-table {
   display: block; width: min(100%, 22rem); height: clamp(3rem, 13.2vw, 9.3rem); object-fit: contain;
-  margin-block-start: .05rem; filter: drop-shadow(0 8px 7px #002b275c);
+  margin-block-start: .05rem; filter: drop-shadow(0 8px 7px #67370058);
 }
 @keyframes thought-in { from { opacity: 0 } to { opacity: 1 } }
 @keyframes pawn-speak {
@@ -134,28 +134,31 @@ footer button:hover { text-decoration: underline }
   38% { transform: translateY(-4px) }
   74% { transform: translateY(1px) }
 }
-.chat { display: grid; gap: .75rem }
-.chat h2 { font-size: .95rem; letter-spacing: -.02em; padding-inline: .2rem }
-.topic { padding: .8rem 1rem; background: #eef8f6; color: #175c55; border-radius: .9rem; font-size: .94rem; font-weight: 540 }
-.messages { height: clamp(9rem, 23dvh, 17rem); overflow-y: auto; padding: .55rem; scrollbar-width: thin; border-radius: 1rem; border: 1px solid var(--line) }
-.empty { min-height: 100%; display: grid; align-content: center; justify-items: center; gap: .6rem; color: var(--muted) }
-.empty svg { color: #569d95 }
-.message { align-items: start; margin-bottom: 1.1rem }
-.message > div { max-width: 80% }
-.message .avatar { width: 2rem; font-size: .95rem }
-.message strong { font-size: .8rem; display: block; margin-bottom: .28rem }
-.message p { border-radius: .3rem 1rem 1rem; padding: .7rem 1rem; background: #f0f4f5; color: #213945; text-align: left; line-height: 1.5; white-space: pre-wrap }
-.mine { flex-direction: row-reverse; text-align: right }
-.mine p { background: var(--teal); color: white; border-radius: 1rem .3rem 1rem 1rem }
-input { flex: 1; background: #f6f9f9; border: 1px solid #cbdcda; border-radius: 1.1rem; padding: .9rem 1rem }
+.chat {
+  display: grid; align-content: start; gap: .8rem; padding: clamp(.85rem, 1.65vw, 1.15rem);
+  background: #fffaf4; border: 1px solid var(--line); border-radius: 1.25rem;
+  box-shadow: inset 0 1px 1px white, 0 4px 12px #5d321210;
+}
+.chat h2 { display: flex; align-items: center; gap: .5rem; font-size: 1.05rem; letter-spacing: -.02em }
+.chat h2 svg, .empty svg { color: var(--accent) }
+.chat form { align-items: stretch }
+.chat input { background: white; padding-inline: .72rem }
+.topic { padding: .8rem 1rem; background: #fff3e1; color: #753c19; border-radius: .9rem; font-size: .94rem; font-weight: 540 }
+.messages { max-height: clamp(13rem, 34dvh, 21rem); overflow-y: auto; padding: .1rem .24rem .12rem .05rem; scrollbar-width: thin }
+.empty { display: grid; justify-items: center; gap: .6rem; padding: clamp(1.05rem, 4vw, 2rem) .5rem; color: var(--muted); text-align: center }
+.message { padding: .68rem .78rem; border-inline-start: .25rem solid var(--color); border-radius: .72rem; background: var(--tint) }
+.message + .message { margin-block-start: .55rem }
+.message strong { font-size: .81rem; display: block; margin-bottom: .28rem; color: var(--ink) }
+.message p { color: #382922; font-size: .9rem; line-height: 1.5; white-space: pre-wrap }
+input { flex: 1; background: #fffaf6; border: 1px solid #e7cdb9; border-radius: 1.1rem; padding: .9rem 1rem }
 .square { padding: .82rem; border-radius: 1rem; flex: none }
 .choices, .switcher { display: flex; flex-wrap: wrap; justify-content: center; gap: .9rem; margin-block: .6rem; width: 100% }
 .choices button { flex: 1 1 8rem; max-width: 12rem; border-radius: 1.3rem; flex-direction: column; padding: 1.6rem .8rem; border: 2px solid var(--line); gap: 1rem }
 .choices .avatar { width: 3.7rem; font-size: 1.6rem }
-.choices button[aria-pressed=true] { background: #edfaf7; border-color: var(--teal); box-shadow: var(--shadow) }
-.switcher { gap: .3rem; background: #edf4f3; padding: .32rem; width: fit-content; border-radius: 1.6rem }
+.choices button[aria-pressed=true] { background: #fff1de; border-color: var(--accent); box-shadow: var(--shadow) }
+.switcher { gap: .3rem; background: #fff0e4; padding: .32rem; width: fit-content; border-radius: 1.6rem }
 .switcher button { font-size: .9rem; padding: .6rem 1rem; color: var(--muted) }
-.switcher button[aria-pressed=true] { background: white; color: var(--teal); box-shadow: 0 2px 6px #2944441a }
+.switcher button[aria-pressed=true] { background: white; color: var(--accent); box-shadow: 0 2px 6px #6e391c1a }
 .tally { display: grid; grid-template-columns: minmax(0, 5rem) minmax(18%, 1fr) minmax(0, 4rem); align-items: center; text-align: left; width: min(100%, 28rem); font-size: .95rem; gap: .5rem }
 .tally b { text-align: right; font-weight: 600 }
 .tally div { background: var(--tint); height: .85rem; border-radius: 1rem }
@@ -167,16 +170,21 @@ input { flex: 1; background: #f6f9f9; border: 1px solid #cbdcda; border-radius: 
 }
 .results .primary { margin-top: 1.1rem }
 dialog { width: min(90%, 30rem); color: inherit; padding: clamp(1.2rem, 4vw, 2rem) }
-dialog::backdrop { background: #05272580; backdrop-filter: blur(4px) }
+dialog::backdrop { background: #4e261980; backdrop-filter: blur(4px) }
 dialog ol { padding-left: 1.25rem }
 dialog li, dialog p, dialog h3 { margin-block: .9rem }
-dialog li::marker { color: var(--teal); font-weight: 700 }
+dialog li::marker { color: var(--accent); font-weight: 700 }
 .notice { margin: 0 auto 1rem; color: #784400; background: #fff1cf; border-radius: 1rem; padding: 1rem; text-align: center }
 .notice button { margin: auto; text-decoration: underline }
 @media (max-width: 920px) {
   .facts { gap: .7rem }
   .fact { flex-direction: column; align-items: start; padding: 1rem }
   .tile { width: 2.7rem }
+}
+@media (min-width: 60rem) {
+  .discussion-wrap { width: min(1280px, 94%) }
+  .discussion { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); align-items: start }
+  .messages { max-height: clamp(16rem, 45dvh, 27rem) }
 }
 @media (max-width: 45rem) {
   .wrap { width: 92% }
@@ -200,8 +208,6 @@ dialog li::marker { color: var(--teal); font-weight: 700 }
   .clock { font-size: 1.1rem; padding: .64rem .75rem; gap: .35rem }
   .chat { gap: .6rem }
   .topic { font-size: .87rem }
-  .message .avatar { display: none }
-  .message > div { max-width: 92% }
   .choices button { padding: .8rem; flex-direction: row; flex-basis: 100%; max-width: 22rem; justify-content: start }
   .choices .avatar { width: 2.4rem; font-size: 1rem }
 }
@@ -222,7 +228,7 @@ dialog li::marker { color: var(--teal); font-weight: 700 }
   .intro { text-align: left; justify-items: start }
   .scene { width: min(100%, 14rem) }
   .hero h1 { font-size: clamp(1.65rem, 5vw, 2.5rem) }
-  .messages { height: 48dvh }
+  .messages { max-height: 48dvh }
 }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none }

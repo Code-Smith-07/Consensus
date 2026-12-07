@@ -114,17 +114,17 @@ function Discussion({room, send}) {
     </div>
     <ConferenceTable messages={room.messages} you={room.you}/>
     <section className="chat" aria-labelledby="conversation-title">
+      <h2 id="conversation-title"><ChatsCircle {...icon} size={19}/> Conversation</h2>
       <form onSubmit={submit}>
         <input aria-label="Message" placeholder="Write a message…" value={draft} maxLength={500}
           onChange={e => setDraft(e.target.value)} autoComplete="off"/>
         <button aria-label="Send message" className="primary square" disabled={!draft.trim()}><PaperPlaneRight {...icon}/></button>
       </form>
-      <h2 id="conversation-title">Conversation</h2>
       <div className="messages" ref={log} role="log" aria-label="Group chat" tabIndex={0}
         onScroll={({currentTarget: el}) => { follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 48 }}>
         {!room.messages.length && <div className="empty"><ChatsCircle {...icon} size={42}/>Start the conversation</div>}
-        {room.messages.map(({player, text}, i) => <div key={i} className={'message' + (player === room.you ? ' mine' : '')}>
-          <Avatar player={player}/><div><strong>Player {player}{player === room.you && ' (you)'}</strong><p>{text}</p></div>
+        {room.messages.map(({player, text}, i) => <div key={i} className={'message tone-' + player}>
+          <strong>Player {player}{player === room.you && ' (you)'}</strong><p>{text}</p>
         </div>)}
       </div>
     </section>
@@ -185,7 +185,7 @@ function App() {
       <div className="brand"><img src="/icon-180.png" alt="" width="42" height="42"/>Consensus</div>
       <button className="guide" disabled={!config} onClick={() => show('rules')}><Question {...icon} size={20}/>How to play</button>
     </div></header>
-    <main className="wrap">
+    <main className={phase === 'discussion' ? 'wrap discussion-wrap' : 'wrap'}>
       {notice && <div role="status" className="notice">{notice}
         {joined && !room && <button onClick={() => leave()}>Cancel</button>}</div>}
       {error && <p>Could not load the experiment. <button onClick={() => location.reload()}>Retry</button></p>}
