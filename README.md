@@ -1,10 +1,20 @@
 # Consensus
 
-Three anonymous players discuss who should make a decision for the group in a hypothetical follow-up task. Each discussion ends in a private ballot.
+A local research demo for the Max Planck Institute for Human Development coding assessment. Three anonymous participants discuss who should make a decision for the group in a hypothetical follow-up task. Each discussion ends in a private ballot.
 
-## Run
+## Contents
 
-Start Docker Desktop in Linux container mode, or Docker Engine with Compose v2.17 or newer. After cloning, run the launcher for your system. It starts the services and opens the game when ready.
+- [Quick start](#quick-start)
+- [Change conditions](#change-conditions)
+- [Experiment flow](#experiment-flow)
+- [System architecture](#system-architecture)
+- [Data model](#data-model)
+- [Repository map](#repository-map)
+- [Tests and limits](#tests-and-limits)
+
+## Quick start
+
+Start Docker Desktop in Linux container mode, or Docker Engine with Compose v2.17 or newer. After cloning, run the launcher for your system.
 
 | System | Launcher |
 | --- | --- |
@@ -18,44 +28,168 @@ For a terminal-only launch on any of these systems, run this from the repository
 docker compose up --build
 ```
 
-Open [localhost:8000](http://localhost:8000) and select **Join experiment**. The default seats are one human and two agents. The first run needs internet for Docker images, packages and the [808 MB Llama 3.2 1B Instruct model](https://ollama.com/library/llama3.2:1b-instruct-q4_K_M). Built with Llama. See the [model license](https://www.llama.com/llama3_2/license/). Ollama runs on the CPU inside Docker. It downloads the model once into a named volume, checks the cache on later starts and loads the model before play. No API key or host Ollama installation is required.
+Open [localhost:8000](http://localhost:8000) and select **Join experiment**. The default room has one human and two agents. The first run needs internet for Docker images, packages and the [808 MB Llama 3.2 1B Instruct model](https://ollama.com/library/llama3.2:1b-instruct-q4_K_M). Ollama runs on the CPU inside Docker. Startup downloads the model once, reuses it on later launches and loads it before play. No API key or separate Ollama install is needed. Built with Llama. See the [model license](https://www.llama.com/llama3_2/license/).
 
-Check `docker compose logs -f app` for progress and the active mode. A failed download or warm-up enables scripted replies. Run `docker compose restart app` to retry. Set `ollama_model: llama3.2:3b` for the [2 GB model](https://ollama.com/library/llama3.2:3b) or `ollama_model: null` for scripted play. Three-human rooms skip model setup. Run `docker compose down` to stop and keep the model and data.
+Check `docker compose logs -f app` for progress and the active mode. If the download or warm-up fails, the game opens with scripted agents. Run `docker compose restart app` to retry. Run `docker compose down` to stop while keeping the model and stored records.
 
 ## Change conditions
 
-Edit `participants` in [config.yml](config.yml), then run `docker compose up -d --force-recreate app`. Open a fresh tab for each person and click Join in each one. Duplicating a joined tab can copy its seat token.
+Edit [config.yml](config.yml), then run `docker compose up -d --force-recreate app`. Open a fresh tab for each person and select **Join experiment** in each one. Duplicating a joined tab can copy its seat token.
 
-| Participants | YAML value | Tabs |
+| Participants | `participants` value | Tabs |
 | --- | --- | --- |
 | One human, two agents | `[human, ai, ai]` | 1 |
 | Two humans, one agent | `[human, human, ai]` | 2 |
 | Three humans | `[human, human, human]` | 3 |
 
-The default is two rounds with 60 seconds to discuss and up to 30 seconds to vote. For a short rehearsal, set both durations to 15 seconds and recreate the app. Restore the defaults for the study. Restarting ends live rooms. Run `docker compose down` to stop while retaining records.
+| Setting | Default | What it controls |
+| --- | --- | --- |
+| `rounds` | `2` | Number of discussion and vote cycles |
+| `discussion_seconds` | `60` | Time to discuss in each round |
+| `voting_seconds` | `30` | Maximum time to vote in each round |
+| `ollama_model` | `llama3.2:1b-instruct-q4_K_M` | Set to `null` for scripted agents, or `llama3.2:3b` for the [2 GB model](https://ollama.com/library/llama3.2:3b) |
 
-## Design decisions
+For a quick rehearsal, set both durations to 15 seconds and recreate the app. Short rounds give the model less time to respond. Restore the defaults for the full demo. Three-human rooms skip model preparation.
 
-1. **One server clock.** FastAPI serves the built React client and a WebSocket endpoint. A lock serializes each room's actions. The server checks round, phase, deadline and ballot ownership. Browsers render a relative countdown. Voting ends as soon as all three ballots arrive.
-2. **Blind seats.** The server shuffles A, B and C. It starts when every human seat is filled. Each browser gets its own opaque reconnect token, its own ballot and the public discussion. No role map or individual voting progress is sent. Timing and wording may still give clues.
-3. **Election.** Self-votes are allowed. Missed ballots count as abstentions. Each new discussion shows the previous totals and starts with an empty chat. The final plurality wins. Among tied players, compare earlier totals from newest to oldest, then draw uniformly if needed. The results page shows the deciding rule and every round's counts.
-4. **Agents.** Each room randomly assigns a [Listener](backend/personas/listener.md) and [Planner](backend/personas/planner.md) profile to its agent seats. Each agent has its own previous-round memory, formatted with [memory.md](backend/personas/memory.md). Stateless model requests include only that agent's profile, memory and public discussion. The agents share model weights and compute, with no shared conversation state. Their memory is cleared at the end of the room.
-5. **Independent ballots.** Each agent makes a fresh model request using the same [ballot rubric](backend/personas/ballot.md). Candidate labels and order are independently shuffled, and each candidate contributes up to three excerpts of equal maximum length. The prompt excludes the agent's identity, persona, private memory, other ballots and previous tally. This reduces positional and self-preference effects. It cannot guarantee unbiased votes from a shared small model. Slow or invalid output uses a rule-based fallback. Each stored chat and vote records whether its source was human, model or rules.
-6. **Storage and limits.** PostgreSQL stores settings, assigned roles and timestamped chat, ballot and phase events. The UI retains the latest 100 messages per round. A connected tab can refresh during play. Leaving the waiting room releases the seat. Once started, the clock continues through disconnects. Active state is in memory, so use one Uvicorn worker. This local demo has no production authentication, consent workflow or automatic data deletion. Avoid personal information in chat.
+## Experiment flow
 
-## Code and checks
+```mermaid
+flowchart LR
+    W["Waiting room"] -->|"All human seats filled"| D["Discussion"]
+    D -->|"Discussion clock expires"| V["Private ballot"]
+    V -->|"Next round: show tally and clear chat"| D
+    V -->|"Final round counted"| R["Results"]
+```
 
-[Docker experiment checks](https://github.com/Code-Smith-07/Consensus/actions/workflows/docker.yml) build the image, start the services, check the published frontend and run the rules and multiplayer tests inside Docker. The short test rounds use temporary configuration files.
+- **Blind seats.** The server shuffles A, B and C. Each human receives a reconnect token, their own ballot and the public discussion. The browser never receives the role map or other players' ballots. Timing and wording can still give clues.
+- **Private ballots.** Each player can vote once per round for any of the three seats, including their own. Voting ends when all three ballots arrive or the clock expires. Missing ballots count as abstentions.
+- **Final result.** The most votes in the last round wins. For a tie, compare earlier tallies among the tied players from newest to oldest, then draw uniformly if they are still tied. Everyone sees the round totals and the deciding rule.
 
-- [game.py](backend/game.py) contains the state transitions, ballot validation and election rules. [main.py](backend/main.py) manages sockets, scheduling and persistence. [agents.py](backend/agents.py) defines the agent policy.
-- [main.jsx](frontend/main.jsx) renders the screens. [useRoom.js](frontend/useRoom.js) owns the socket and reconnects. [schema.sql](backend/schema.sql) defines the research records.
-- With Python 3.11 and dependencies from `backend/requirements.txt`, run `python -m unittest discover -s tests -v`. To test the real server, set `DATABASE_URL` to an empty disposable PostgreSQL database and run `python tests/smoke.py`. It runs the three conditions on port 18769 and writes test records.
-- See [AI usage](ai_prompts.md) for prompts and tools.
+## System architecture
 
-## System requirements and test coverage
+```mermaid
+flowchart LR
+    B["Browser tabs<br/>React UI and reconnect token"]
+    C["config.yml<br/>Seats, rounds, timers, model"]
 
-The containers support Linux amd64 and arm64 hosts, including Docker Desktop on current macOS and Windows with Linux containers. Give Docker at least 3 GB RAM for the default 1B model and allow several GB of disk space for images, model weights and records. The 3B model requires additional memory and CPU time. Inference speed depends on the machine.
+    subgraph D["Docker Compose"]
+        A["FastAPI and Uvicorn<br/>One worker, one lock per room"]
+        P[("PostgreSQL<br/>Experiment and event records")]
+        O["Ollama<br/>Local CPU inference"]
+        R[("records volume")]
+        M[("models volume")]
+        A -->|"Append rows"| P
+        A <-->|"Download, warm up, generate"| O
+        P --- R
+        O --- M
+    end
 
-The Mac launcher, first download, cached restart and a full model-backed game were tested on Apple Silicon. Linux amd64 runs in GitHub Actions. The Windows launcher is supplied, but a full native Windows Docker session has not been tested. Scripts require a running Docker installation and do not install virtualization drivers.
+    C -->|"Mounted read-only"| A
+    B <-->|"HTTP for UI and settings, WebSocket for play"| A
+```
 
-The initial download is bounded to ten minutes. The app logs a fallback if setup fails. Model calls also have a deadline, so the experiment continues on a slower machine. Inspect source fields in PostgreSQL when analysing results to distinguish generated and scripted actions.
+**One server clock.** The Docker build compiles React using Vite. FastAPI serves those files, `GET /api/settings` and `/ws` on port 8000. Each browser stores its seat token in session storage. The server owns the clock, checks actions against the current round and phase, and sends each seat its own view. Inference runs outside the room lock so it does not hold up human actions.
+
+**Agent context.** The [Listener](backend/personas/listener.md) and [Planner](backend/personas/planner.md) profiles have separate [round memories](backend/personas/memory.md). A chat request includes just that seat's profile, memory and the public discussion. Memory is cleared when the room reaches results.
+
+**Agent ballots.** Each bot gets a fresh request with a common [rubric](backend/personas/ballot.md), independently shuffled candidate labels and up to three excerpts per candidate. Private memory, identity, other ballots and past tallies are excluded. Both bots share the same model weights, so shared biases can still influence their votes. Slow or invalid output uses a rule-based fallback.
+
+## Data model
+
+The schema lives in [backend/schema.sql](backend/schema.sql). An experiment row is created when the waiting room fills. The server appends an event for each accepted chat message, vote and phase change.
+
+```mermaid
+erDiagram
+    EXPERIMENTS ||--o{ EVENTS : records
+
+    EXPERIMENTS {
+        uuid id PK
+        timestamptz started_at
+        jsonb settings
+        jsonb roles
+    }
+
+    EVENTS {
+        bigserial id PK
+        uuid experiment_id FK
+        timestamptz recorded_at
+        integer round_number
+        text kind
+        text player
+        jsonb payload
+    }
+```
+
+| Data | Contents |
+| --- | --- |
+| `experiments.settings` | Effective configuration for that run, including agent profiles and the model in use |
+| `experiments.roles` | Mapping of A, B and C to human or AI |
+| `events.player` | Seat label on chat and vote events. Empty on phase events |
+| `events.payload` for `chat` and `vote` | Message text or ballot choice, plus `source` (`human`, `model` or `rules`) |
+| `events.payload` for phase changes | Round totals so far, winner and deciding rule when available |
+
+The live room, reconnect tokens and agent memories are kept in process memory. PostgreSQL retains the research records after a restart. A restart ends active rooms.
+
+## Repository map
+
+```text
+Consensus/
+├── .github/
+│   └── workflows/
+│       └── docker.yml            Build, health checks and multiplayer smoke test
+├── .dockerignore                Keep local files out of the Docker build
+├── .gitattributes               Repository line endings
+├── .gitignore                   Local outputs and dependencies
+├── Dockerfile                   Ollama runtime, Vite build and FastAPI image
+├── compose.yaml                 Services, health checks and persistent volumes
+├── config.yml                   Seat mix, timers, rounds and model
+├── start.sh                     macOS and Linux launcher
+├── Start Consensus.command      Double-click launcher for macOS
+├── Start Consensus.cmd          Double-click launcher for Windows
+├── README.md                    Run guide and architecture
+├── ai_prompts.md                Development prompts and tool disclosure
+├── artwork/
+│   └── prompts.md               Prompts for the icon and table illustration
+├── backend/
+│   ├── __init__.py              Python package marker
+│   ├── main.py                  HTTP, WebSockets, matching and event logging
+│   ├── game.py                  Room state, clock, ballot validation and tally
+│   ├── agents.py                Agent scheduling, model calls and fallback rules
+│   ├── model.py                 Download, cache check and model warm-up
+│   ├── requirements.txt         Pinned Python dependencies
+│   ├── schema.sql               PostgreSQL tables and foreign key
+│   └── personas/
+│       ├── listener.md          Discussion profile focused on inclusion
+│       ├── planner.md           Discussion profile focused on practical choices
+│       ├── memory.md            Prompt template for private round context
+│       └── ballot.md            Shared rubric for the independent ballots
+├── frontend/
+│   ├── index.html               Vite entry page and browser metadata
+│   ├── main.jsx                 Landing, lobby, discussion, vote and results
+│   ├── useRoom.js                WebSocket lifecycle and reconnect token
+│   ├── styles.css               Responsive layouts and visual styles
+│   ├── package.json             React, Vite and frontend scripts
+│   ├── package-lock.json        Locked frontend dependencies
+│   └── public/
+│       ├── icon-32.png          Browser tab icon
+│       ├── icon-180.png         Apple touch icon
+│       ├── icon-192.png         Web app icon
+│       ├── icon-512.png         Large web app icon
+│       ├── manifest.webmanifest  Home screen metadata and icons
+│       └── table.webp           Three-player table artwork
+└── tests/
+    ├── smoke.py                 Real WebSocket and PostgreSQL test for all seat mixes
+    ├── test_game.py             Election rules and agent response handling
+    ├── test_privacy.py          Separate context and anonymised ballots
+    └── test_setup.py            Model cache, startup fallback and skipped setup
+```
+
+## Tests and limits
+
+- [Docker experiment checks](https://github.com/Code-Smith-07/Consensus/actions/workflows/docker.yml) build the image, start the services, check the frontend and exercise all three participant mixes using short rounds.
+- With Python 3.11 and dependencies from [backend/requirements.txt](backend/requirements.txt), run `python -m unittest discover -s tests -v`. For the full WebSocket smoke test, set `DATABASE_URL` to an empty disposable PostgreSQL database and run `python tests/smoke.py`. It starts a temporary server on port 18769 and writes test records.
+- The Mac launcher, first model download, cached restart and a full model-backed game were tested on Apple Silicon. Linux amd64 runs in GitHub Actions. A full native Windows Docker session is unverified.
+- Allow at least 3 GB of Docker RAM for the 1B model and several GB of disk space. The 3B model needs more memory and CPU time. First model preparation has a ten-minute limit.
+- This is a local demo with a single Uvicorn worker. It has no production authentication, consent workflow or automatic data deletion. Avoid entering personal information in chat.
+
+See the [AI usage log](ai_prompts.md) for development prompts and tools.
