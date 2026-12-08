@@ -149,6 +149,8 @@ Consensus/
 ├── Start Consensus.cmd          Double-click launcher for Windows
 ├── README.md                    Run guide and architecture
 ├── ai_prompts.md                Development prompts and tool disclosure
+├── docs/
+│   └── ai-prompt-record.md       Original development prompts
 ├── artwork/
 │   └── prompts.md               Prompts for the icon and table illustration
 ├── backend/
