@@ -150,7 +150,7 @@ Consensus/
 ├── README.md                    Run guide and architecture
 ├── ai_prompts.md                Development prompts and tool disclosure
 ├── docs/
-│   └── ai-prompt-record.md       Original development prompts
+│   └── ai-prompt-record.md       Paraphrased development prompts
 ├── artwork/
 │   └── prompts.md               Prompts for the icon and table illustration
 ├── backend/
