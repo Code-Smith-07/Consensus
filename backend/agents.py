@@ -226,10 +226,11 @@ class Agent:
         self.others = json.dumps({p: excerpts(messages, p) for p in PLAYERS if p != self.seat},
                                  ensure_ascii=False)
 
-    async def chat(self, model, deadline, messages, round_number, totals):
+    async def chat(self, model, deadline, messages, round_number, totals, *, target=None):
         context = MEMORY.format(seat=self.seat, round_number=round_number, own=self.own or "None",
                                 others=self.others or "None", totals=totals or "None")
-        target = next(((p, text) for p, text in reversed(messages) if p != self.seat), None)
+        if target is None:
+            target = next(((p, text) for p, text in reversed(messages) if p != self.seat), None)
         public = [{"player": p, "text": text[:180]} for p, text in messages[-5:]]
         request = {"recent_public_chat": public}
         if target:

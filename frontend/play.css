@@ -1,0 +1,104 @@
+.piece {
+  display:grid; justify-items:center; align-content:start; width:100%; gap:.52rem;
+  border-radius:1.2rem; padding:.5rem 0 .15rem; perspective:32rem;
+}
+button.piece:focus-visible { outline-color:white }
+button.piece:enabled:hover, button.piece:enabled:active { transform:none }
+.seat-A { --rock:4deg }
+.seat-C { --rock:-4deg }
+.seat-B { --rock:2.5deg }
+.piece .seat-name { transition:box-shadow .22s, background .2s }
+.speaking .seat-name { color:white; background:var(--ink); box-shadow:0 0 0 2px white,0 4px 9px #003c27a8 }
+.speaking .seat-name b { color:var(--ink); background:var(--tint) }
+.piece[aria-pressed=true] .seat-name { box-shadow:0 0 0 3px #ffda57,0 4px 10px #00422b }
+.recipient { justify-content:space-between; background:var(--tint); color:var(--ink); font-size:.85rem; border-radius:.8rem }
+.choices img { width:clamp(3.15rem,6vw,5rem); filter:drop-shadow(0 5px 4px #6d420935); transform-origin:center bottom }
+.choices button { background:#fffbf7; box-shadow:inset 0 2px 3px white,0 4px 0 #efdecf }
+.review-hero { isolation:isolate; position:relative }
+.ribbons { pointer-events:none; position:absolute; inset:0; border-radius:inherit; overflow:hidden; z-index:-1 }
+.ribbons i { display:none }
+.guess { padding:1.2rem; color:var(--ink); border-radius:1.2rem; background:var(--tint); display:grid; gap:.85rem; box-shadow:inset 0 2px 2px white,0 6px 16px #74402412 }
+.guess img { width:3rem; filter:drop-shadow(0 4px 4px #632c1033) }
+.guess h3,.guess strong { font-size:1.4rem }
+.guess label { display:grid; gap:.35rem; font-weight:650 }
+.guess input { width:100%; padding:0; min-height:2rem; margin:0; accent-color:var(--ink) }
+.guess button { background:white }
+.identity .round-cards { margin-block:1rem }
+.network svg[role=img] { display:block; width:min(100%,30rem); margin:.8rem auto }
+.network + article .messages { margin-top:1rem }
+.network + article p,.network p,.identity > p { margin-top:.6rem }
+.network .options { justify-content:center }
+.network .options button { padding:.65rem .8rem }
+@media (max-width:45rem) {
+  .choices img { width:2.5rem }
+  .review-nav .switcher { width:100% }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .piece .pawn { transform-origin:50% 94%; animation:arrive .55s ease-out, poise 5.8s 1s ease-in-out infinite }
+  .seat-C .piece { --rock:-3deg }
+  .seat-A .piece .pawn { animation-delay:.12s,2.4s }
+  .seat-C .piece .pawn { animation-delay:.22s,3.5s }
+  .listening .piece .pawn { animation:nod .78s ease-out, poise 5.8s 2s ease-in-out infinite }
+  .speaking .piece .pawn { animation:hop .82s both,poise 4s 1.2s ease-in-out infinite }
+  .piece[aria-pressed=true] .pawn, .choices button[aria-pressed=true] img { animation:pick .65s both }
+  .piece:hover .pawn,.choices button:hover img { filter:brightness(1.08) drop-shadow(0 7px 6px #5d351380) }
+  .review-hero img { animation:champion 1.05s ease-out; transform-origin:bottom }
+  .ribbons i { display:block; position:absolute; top:-1.5rem; width:.52rem; height:1rem; border-radius:2px; background:#ffd654; animation:fall 2.5s ease-in both }
+  .ribbons i:nth-child(3n) { background:#ff9478; animation-duration:2.1s }
+  .ribbons i:nth-child(3n+1) { background:#b4ecff; animation-duration:2.9s }
+  .tally > div > div { transform-origin:left; animation:fill-bar .6s ease-out }
+  .flow { animation:stream 1.35s linear infinite }
+  .revealed { animation:flip .55s ease-out }
+  .revealed + .revealed { animation-delay:.13s }
+  .urgent { animation:warn 1s ease-in-out infinite }
+  .ballot,.round-cards,.phase h1,.review-stage { animation:arrive .34s ease-out }
+  .ballot > svg { animation:pick .5s ease-out }
+}
+@keyframes arrive { from { opacity:0; transform:translateY(5px) } to { opacity:1; transform:none } }
+@keyframes poise {
+  0%,56%,100% { transform:none }
+  72% { transform:rotateZ(var(--rock)) translateY(-2px) }
+  88% { transform:rotateZ(calc(var(--rock) * -.36)) }
+}
+@keyframes nod {
+  0%,100% { transform:none }
+  32%,74% { transform:rotateX(-13deg) rotateZ(var(--rock)) }
+  55% { transform:rotateX(3deg) }
+}
+@keyframes hop {
+  0%,100% { transform:none }
+  12% { transform:rotateX(-12deg); animation-timing-function:ease-out }
+  38% { transform:translateY(-.52rem) rotateZ(var(--rock)); animation-timing-function:ease-in }
+  62% { transform:rotateZ(calc(var(--rock)*-.5)); animation-timing-function:ease-out }
+  76% { transform:translateY(-.16rem); animation-timing-function:ease-in }
+}
+@keyframes pick {
+  0%,100% { transform:none }
+  34% { transform:translateY(-.42rem) rotate(5deg) }
+  68% { transform:rotate(-3deg) }
+}
+@keyframes champion {
+  0%,100% { transform:none }
+  30% { transform:translateY(-.85rem) rotate(-8deg) }
+  55% { transform:rotate(4deg) }
+  72% { transform:translateY(-.28rem) rotate(-2deg) }
+}
+@keyframes fall {
+  0% { opacity:0; transform:rotateX(15deg) }
+  14%,62% { opacity:.9 }
+  100% { opacity:0; top:100%; transform:translateX(-2rem) rotateX(840deg) rotateZ(210deg) }
+}
+@keyframes fill-bar { from { transform:scaleX(0) } }
+@keyframes stream { to { stroke-dashoffset:-38 } }
+@keyframes flip { from { transform:perspective(40rem) rotateY(70deg); opacity:.1 } }
+@keyframes warn { 50% { box-shadow:0 0 0 4px #ef572832 } }
+.still *, .still *::before, .still *::after { animation:none !important; transition:none !important }
+.still .ribbons i { display:none }
+
+.clock { position:relative; overflow:hidden }
+.countdown { position:absolute; inset:auto 0 0; height:.26rem; background:currentColor; transform-origin:left }
+.identity-invite { padding:clamp(1rem,2.4vw,1.5rem); background:#e8efff; color:#1a438e; border-radius:1.3rem }
+.identity-invite h2 { font-size:1.25rem; margin-bottom:.35rem }
+.identity-invite p { color:#354c76 }
+.identity-invite button { background-color:#2256ba; box-shadow:inset 0 1px 2px #ffffff66,0 3px 0 #143882,0 7px 14px #1a438e24 }
+@media (prefers-reduced-motion:no-preference) { .countdown { transition:transform .2s linear } }

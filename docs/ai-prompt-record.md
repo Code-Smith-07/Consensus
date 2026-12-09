@@ -37,3 +37,15 @@ This record paraphrases the implementation and testing requests for Consensus. E
 2. Give human participants two minutes per discussion round so they have enough time to type their responses.
 
 The [image generation prompts](../artwork/prompts.md) are stored with the artwork. The [runtime agent prompts](../backend/personas/) are stored with the backend.
+
+## Post-submission extension
+
+Paraphrased development request, separate from the original assessment work.
+
+1. Extend Consensus with a distinctive demonstration of its research potential for technical reviewers.
+
+2. Implement the proposed researcher controls, optional post-election identity predictions, agent decision records, directed interaction map and comparisons across participant configurations. Make the experience more interactive through animated play and moving agents.
+
+3. Check the game for reproducible defects and fix confirmed issues. Review whether more game elements would improve the participant experience.
+
+The sample dialogue is fictional and was written for the walkthrough. OpenAI Codex desktop (GPT-6) implemented the review, tested it using Python, PostgreSQL, Vite and headless Chrome, adapted the existing game artwork and added motion, controls, local research tools and validation. The follow-up checks used scripted agents with PostgreSQL and headless Chrome. This verification did not run a fresh model download.

@@ -6,6 +6,7 @@ services:
     volumes:
       - ./config.yml:/app/config.yml:ro
     environment:
+      CONSENSUS_LAB_KEY: ${CONSENSUS_LAB_KEY:-}
       DATABASE_URL: postgresql://consensus:localdemo@db:5432/consensus
       OLLAMA_URL: http://ollama:11434
     healthcheck:

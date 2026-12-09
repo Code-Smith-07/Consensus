@@ -1,0 +1,85 @@
+.entry-actions, .review-hero, .transport, .controls, .participation, .options {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .75rem;
+}
+.entry-actions { margin-block-start: .5rem }
+.entry-actions .white, .review-hero .white { margin: 0; padding-inline: 1.2rem }
+.preview { padding: .92rem 1.15rem; border: 1px solid #ffffff99; background: #ffffff12 }
+.preview:hover { background: #ffffff24 }
+.preview:focus-visible { outline-color: white }
+
+.review { display: grid; gap: 1rem }
+.review-hero {
+  padding: clamp(1rem, 2.7vw, 2rem); gap: clamp(.9rem, 2.5vw, 2rem);
+  border-radius: 1.75rem; color: white; background: #08764e;
+  box-shadow: inset 0 2px 2px #ffffff45, inset 0 -8px 18px #004c313d, 0 9px 22px #026d4126;
+}
+.review-hero img { width: clamp(3.5rem, 6vw, 5.2rem); filter: drop-shadow(0 6px 4px #00301db0) }
+.review-hero > div { flex: 1 1 17rem }
+.review-hero .eyebrow { color: #fff2ae; margin-bottom: .4rem }
+.review-hero h1 { font-size: clamp(1.7rem, 4vw, 3rem); letter-spacing: -.055em; outline: none }
+.review-hero p { color: #f0fff6; margin-top: .4rem }
+.review-hero .white { color: #06593b; box-shadow: 0 3px 0 #b4dece, 0 6px 12px #00342160 }
+.review-nav .switcher { background: #f7e6d5; margin: 0; max-width: 100% }
+.review-nav .switcher button { padding: .78rem 1rem }
+.review-nav .switcher button[aria-pressed=true] { box-shadow: 0 2px 6px #6e391c22 }
+.round-cards, .review-stage, .review-info { display: grid; gap: 1rem; align-items: start }
+.round-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); align-items: stretch }
+.review-card, .transport {
+  padding: clamp(1rem, 2.6vw, 2rem); background: white; border-radius: 1.5rem;
+  border: 1px solid var(--line); box-shadow: var(--shadow);
+}
+.review-card h2 { font-size: clamp(1.25rem, 2.4vw, 1.6rem) }
+.review h3, .review p { font-size: .94rem }
+.score { display: grid; gap: .9rem; margin: 1.3rem 0 }
+.score .tally { width: 100%; column-gap: .8rem }
+.tally > div > div { transition: width .22s ease-out }
+.participation { border-top: 1px solid var(--line); padding-top: 1.1rem; gap: .55rem }
+.participation h3 { margin-right: auto }
+.participation span, .moment { background: var(--tint); color: var(--ink); padding: .45rem .7rem; font-size: .88rem; border-radius: .78rem; font-weight: 650 }
+.participation b { margin-left: .3rem }
+.decision ol { display: grid; gap: .75rem; padding-left: 1.25rem; margin: 1rem 0 0 }
+.decision li::marker { color: var(--accent); font-weight: 700 }
+.decision li strong { color: var(--accent) }
+.export { border-radius: 1rem; background: #fff9f3; padding: 1.2rem }
+.export p, .review-stage .chat > p { font-size: .84rem }
+.export p { margin-top: .75rem; max-width: 40ch }
+
+.transport { padding: .8rem 1.05rem; gap: .8rem 1.25rem }
+.controls { gap: .5rem }
+.controls button { padding: .72rem }
+.transport input { flex: 1 1 12rem; padding: 0; min-height: 2.5rem; margin: 0; accent-color: var(--accent); cursor: pointer }
+.moment { font-variant-numeric: tabular-nums }
+.review-stage .messages { position: relative; padding: .35rem }
+.review-stage .message {
+  width: 100%; display: block; text-align: left; border-radius: .95rem; padding: .8rem;
+  background: white; border: 2px solid transparent; font-weight: 450; font-size: .9rem;
+  line-height: 1.48; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.review-stage .message:hover { background: var(--tint); transform: none }
+.review-stage .message[aria-current] { background: var(--tint); border-color: var(--ink) }
+.simulator h3, .simulation .decision { margin-top: 1.5rem }
+.simulator > p, .options, .simulation > h2 { margin-top: .7rem }
+.options { gap: .5rem }
+.options button { background: var(--tint); color: var(--ink); border: 2px solid transparent; font-size: .9rem }
+.options button[aria-pressed=true] { color: white; background: var(--ink); box-shadow: inset 0 1px 3px #ffffff42, 0 3px 0 #0002 }
+.tone-skip { --tint: #f4efe9; --ink: #5c473a }
+.simulation { background: #fff4d8; border-color: #f1d296; box-shadow: inset 0 2px 2px white, var(--shadow) }
+.simulation > h2 { color: #733905; font-size: clamp(1.6rem, 3vw, 2.2rem) }
+.simulation .score { padding: 1rem; background: white; border-radius: 1rem }
+@media (min-width: 60rem) {
+  .review-stage { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) }
+  .review-info { grid-template-columns: 1.8fr 1fr }
+}
+@media (max-width: 45rem) {
+  .entry-actions, .review-hero, .review-hero .eyebrow, .review-nav, .transport { justify-content: center }
+  .review-hero { text-align: center }
+  .review-nav .switcher button { padding-inline: .6rem; gap: .3rem }
+  .transport input { flex-basis: 100%; order: 1 }
+}
+@media (max-width: 30rem) {
+  .review-hero > div { flex-basis: 100% }
+  .review-nav .switcher button { flex-direction: column; font-size: .8rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tally > div > div { transition: none }
+}

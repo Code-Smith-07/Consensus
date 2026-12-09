@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-const seat = 'consensus-seat'
+export const invite = new URLSearchParams(location.search).get('room')
+const seat = 'consensus-seat' + (invite ? '-' + invite : '')
 export function useRoom() {
   const [joined, setJoined] = useState(() => !!sessionStorage.getItem(seat))
   const [room, setRoom] = useState(null)
@@ -21,10 +22,11 @@ export function useRoom() {
       const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
       const ws = new WebSocket(protocol + '//' + location.host + '/ws')
       socket.current = ws
-      ws.onopen = () => ws.send(JSON.stringify({ token: sessionStorage.getItem(seat) }))
+      ws.onopen = () => ws.send(JSON.stringify({ invite, token: sessionStorage.getItem(seat) }))
       ws.onmessage = event => {
         if (disposed) return
-        const {token, expired, ...state} = JSON.parse(event.data)
+        const {token, expired, closed, ...state} = JSON.parse(event.data)
+        if (closed) return leave('This room has started or expired. Ask for a fresh invitation.')
         if (expired) return leave('Your previous seat expired. Join a new group to continue.')
         sessionStorage.setItem(seat, token)
         setNotice('')

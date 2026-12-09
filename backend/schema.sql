@@ -13,3 +13,4 @@ CREATE TABLE IF NOT EXISTS events (
     player text,
     payload jsonb NOT NULL
 );
+CREATE INDEX IF NOT EXISTS events_by_experiment ON events (experiment_id, kind);
